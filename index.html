@@ -1,0 +1,1500 @@
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة ماريو التعليمية - المشتقات الصرفية</title>
+    <!-- Amiri Font for Premium Arabic Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS for Responsive Layouts and Modern Glassmorphic UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        amiri: ['Amiri', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Modern Scrollbar & Custom Animations */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        /* Custom game canvas styles */
+        canvas {
+            image-rendering: pixelated;
+            touch-action: none;
+        }
+        /* Tap highlights removal for mobile controllers */
+        button, div {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white font-amiri overflow-hidden select-none w-screen h-screen flex flex-col items-center justify-center relative">
+
+    <!-- Sound On/Off Indicator and Top Level Panels -->
+    <div id="game-container" class="relative w-full h-full max-w-6xl max-h-[800px] bg-sky-300 rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-700 flex flex-col">
+        
+        <!-- Scoreboard (HUD) at the top of the canvas -->
+        <div id="hud" class="absolute top-4 left-4 right-4 z-20 flex justify-between items-center bg-slate-900/80 backdrop-blur-md px-4 py-2 rounded-xl border border-slate-700 text-sm md:text-lg">
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <span class="flex items-center gap-1">
+                    <span id="lives-display" class="text-red-500 text-xl md:text-2xl">❤️❤️❤️</span>
+                </span>
+                <span class="bg-indigo-900/80 px-3 py-1 rounded-lg border border-indigo-700 text-xs md:text-sm">
+                    الأسئلة: <span id="quiz-progress" class="font-bold text-yellow-400">0 / 6</span>
+                </span>
+            </div>
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <span class="flex items-center gap-1 text-yellow-400 font-bold">
+                    🪙 <span id="coins-display">0</span>
+                </span>
+                <span class="flex items-center gap-1 text-emerald-400 font-bold">
+                    🏆 <span id="score-display">0</span>
+                </span>
+                <!-- Audio Toggle Control -->
+                <button id="mute-btn" class="bg-slate-800 hover:bg-slate-700 text-white p-2 rounded-lg border border-slate-600 transition-colors">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- Canvas Game viewport -->
+        <div class="relative flex-grow w-full h-full">
+            <canvas id="gameCanvas" class="w-full h-full block bg-gradient-to-b from-sky-400 to-sky-200"></canvas>
+        </div>
+
+        <!-- Responsive Mobile Controller Panel (Fixed at the bottom overlay) -->
+        <div id="touch-controls" class="absolute bottom-6 left-0 right-0 z-20 flex justify-between items-end px-8 pointer-events-none md:hidden">
+            <!-- Left and Right D-Pad Group -->
+            <div class="flex gap-4 pointer-events-auto">
+                <button id="ctrl-left" class="w-16 h-16 bg-slate-800/70 border-2 border-slate-400/50 rounded-full flex items-center justify-center text-3xl active:bg-blue-600 active:scale-95 transition-all text-white select-none">
+                    ⬅
+                </button>
+                <button id="ctrl-right" class="w-16 h-16 bg-slate-800/70 border-2 border-slate-400/50 rounded-full flex items-center justify-center text-3xl active:bg-blue-600 active:scale-95 transition-all text-white select-none">
+                    ➡
+                </button>
+            </div>
+            <!-- Jump Button Group -->
+            <div class="pointer-events-auto">
+                <button id="ctrl-jump" class="w-20 h-20 bg-emerald-600/80 border-2 border-emerald-400/50 rounded-full flex items-center justify-center text-3xl active:bg-emerald-500 active:scale-95 shadow-lg shadow-emerald-900/40 transition-all text-white select-none">
+                    ⬆
+                </button>
+            </div>
+        </div>
+
+        <!-- Elegant Start Menu -->
+        <div id="start-screen" class="absolute inset-0 bg-slate-950/90 z-40 flex flex-col items-center justify-center p-6 text-center">
+            <div class="max-w-md w-full bg-slate-900/85 rounded-2xl border border-slate-700 p-8 shadow-2xl backdrop-blur-md transform transition-all duration-500 scale-100">
+                <div class="text-6xl mb-4 animate-bounce">🎮</div>
+                <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500 mb-2">لعبة ماريو التعليمية</h1>
+                <h2 class="text-2xl md:text-3xl font-semibold text-sky-400 mb-6">المشتقات الصرفية</h2>
+                <p class="text-slate-300 text-sm md:text-base mb-6 leading-relaxed">
+                    مرحبًا بك في مغامرة ماريو الصرفية! تخطَّ العقبات والوحوش، واجمع القطع النقدية، وأجب عن الأسئلة الصرفية لتفعيل راية النهاية والفوز باللعبة.
+                </p>
+                <button id="start-btn" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-4 px-8 rounded-xl text-xl shadow-lg shadow-teal-900/30 active:scale-95 transition-transform duration-100">
+                    ابدأ اللعبة 🚀
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Modal (Displayed at Checkpoints) -->
+        <div id="quiz-screen" class="absolute inset-0 bg-slate-950/80 z-40 flex flex-col items-center justify-center p-6 text-center hidden">
+            <div class="max-w-lg w-full bg-slate-900 rounded-2xl border-2 border-amber-500 p-6 shadow-2xl overflow-y-auto max-h-[90%]">
+                <div class="text-yellow-400 text-4xl mb-2">💡 سؤال صرفي!</div>
+                <h3 id="quiz-question" class="text-xl md:text-2xl font-bold text-white mb-6 leading-relaxed">جاري تحميل السؤال...</h3>
+                <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <!-- Choices will be injected here dynamically -->
+                </div>
+                <div id="quiz-feedback" class="text-lg font-bold mb-4 h-8 transition-all duration-200"></div>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="gameover-screen" class="absolute inset-0 bg-red-950/95 z-40 flex flex-col items-center justify-center p-6 text-center hidden">
+            <div class="max-w-sm w-full bg-slate-900 rounded-2xl border border-red-700 p-8 shadow-2xl">
+                <div class="text-6xl mb-4">💀</div>
+                <h1 class="text-4xl font-bold text-red-500 mb-2">انتهت اللعبة</h1>
+                <p class="text-slate-300 text-lg mb-6">لقد فقدت جميع المحاولات.</p>
+                <button id="restart-btn" class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-white font-bold py-3 px-6 rounded-xl text-lg shadow-lg active:scale-95 transition-all">
+                    إعادة اللعب 🔄
+                </button>
+            </div>
+        </div>
+
+        <!-- Victory screen with Confetti effects -->
+        <div id="victory-screen" class="absolute inset-0 bg-indigo-950/95 z-40 flex flex-col items-center justify-center p-6 text-center hidden">
+            <div class="max-w-md w-full bg-slate-900 rounded-2xl border-2 border-yellow-500 p-8 shadow-2xl relative overflow-hidden">
+                <div id="victory-stars" class="text-6xl mb-4 animate-bounce">🎉🏆🌟</div>
+                <h1 class="text-4xl md:text-5xl font-bold text-yellow-400 mb-2">أحسنت صنعاً!</h1>
+                <p class="text-slate-200 text-xl mb-4 leading-relaxed">لقد أكملت جميع الأسئلة الصرفية بنجاح وتخطيت جميع العقبات!</p>
+                <div class="bg-indigo-900/50 p-4 rounded-xl border border-indigo-700 mb-6">
+                    <p class="text-slate-300">النتيجة النهائية:</p>
+                    <p class="text-3xl font-bold text-amber-400"><span id="final-score">0</span> نقطة</p>
+                </div>
+                <button id="play-again-btn" class="w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-slate-950 font-bold py-3 px-6 rounded-xl text-lg shadow-lg active:scale-95 transition-all">
+                    العب مرة أخرى 🔄
+                </button>
+            </div>
+        </div>
+
+        <!-- Small Notification Toast inside HUD for interactive warnings -->
+        <div id="toast-message" class="absolute top-20 left-1/2 -translate-x-1/2 z-30 bg-red-600/95 text-white px-6 py-2 rounded-xl text-md shadow-lg border border-red-500 opacity-0 pointer-events-none transition-opacity duration-300">
+            يجب الإجابة عن جميع الأسئلة أولاً!
+        </div>
+
+    </div>
+
+    <script>
+        // Highly optimized sound generator using Web Audio API (completely self-contained)
+        const AudioController = {
+            ctx: null,
+            muted: false,
+            musicInterval: null,
+            melodyStep: 0,
+            
+            init() {
+                try {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.error("Audio Context not supported", e);
+                }
+            },
+            
+            toggleMute() {
+                this.muted = !this.muted;
+                document.getElementById('mute-btn').innerText = this.muted ? '🔇' : '🔊';
+                if (this.muted) {
+                    this.stopMusic();
+                } else {
+                    this.startMusic();
+                }
+            },
+
+            playTone(freq, type, duration, delay = 0, volume = 0.1) {
+                if (this.muted || !this.ctx) return;
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                setTimeout(() => {
+                    try {
+                        let osc = this.ctx.createOscillator();
+                        let gain = this.ctx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                        gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start();
+                        osc.stop(this.ctx.currentTime + duration);
+                    } catch (e) {}
+                }, delay * 1000);
+            },
+
+            playJump() {
+                this.playTone(150, 'square', 0.1, 0, 0.08);
+                this.playTone(320, 'square', 0.15, 0.04, 0.08);
+            },
+
+            playCoin() {
+                this.playTone(987.77, 'sine', 0.08, 0, 0.12); // B5
+                this.playTone(1318.51, 'sine', 0.25, 0.08, 0.12); // E6
+            },
+
+            playCorrect() {
+                this.playTone(523.25, 'triangle', 0.08, 0, 0.15); // C5
+                this.playTone(659.25, 'triangle', 0.08, 0.08, 0.15); // E5
+                this.playTone(783.99, 'triangle', 0.08, 0.16, 0.15); // G5
+                this.playTone(1046.50, 'triangle', 0.25, 0.24, 0.15); // C6
+            },
+
+            playWrong() {
+                this.playTone(220, 'sawtooth', 0.15, 0, 0.15); // A3
+                this.playTone(147, 'sawtooth', 0.3, 0.12, 0.15); // D3
+            },
+
+            playDefeat() {
+                this.playTone(400, 'triangle', 0.08, 0, 0.12);
+                this.playTone(200, 'triangle', 0.15, 0.08, 0.12);
+            },
+
+            playLoseLife() {
+                this.playTone(300, 'sawtooth', 0.08, 0, 0.12);
+                this.playTone(250, 'sawtooth', 0.08, 0.08, 0.12);
+                this.playTone(180, 'sawtooth', 0.25, 0.16, 0.12);
+            },
+
+            playCheckpoint() {
+                this.playTone(440, 'sine', 0.1, 0, 0.12);
+                this.playTone(554, 'sine', 0.1, 0.08, 0.12);
+                this.playTone(659, 'sine', 0.2, 0.16, 0.12);
+            },
+
+            playVictory() {
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1047.00];
+                notes.forEach((freq, idx) => {
+                    this.playTone(freq, 'sine', 0.35, idx * 0.1, 0.15);
+                });
+            },
+
+            playGameOver() {
+                const notes = [392, 349.23, 311.13, 261.63];
+                notes.forEach((freq, idx) => {
+                    this.playTone(freq, 'sawtooth', 0.4, idx * 0.18, 0.15);
+                });
+            },
+
+            startMusic() {
+                if (this.muted) return;
+                this.stopMusic();
+                const melody = [
+                    261.63, 329.63, 392.00, 329.63,
+                    293.66, 349.23, 440.00, 349.23,
+                    329.63, 392.00, 523.25, 392.00,
+                    392.00, 349.23, 293.66, 196.00
+                ];
+                this.musicInterval = setInterval(() => {
+                    if (this.muted || !this.ctx) return;
+                    const freq = melody[this.melodyStep % melody.length];
+                    // Play a light synth-like bassline block
+                    this.playTone(freq * 0.5, 'triangle', 0.2, 0, 0.03);
+                    this.melodyStep++;
+                }, 300);
+            },
+
+            stopMusic() {
+                if (this.musicInterval) {
+                    clearInterval(this.musicInterval);
+                    this.musicInterval = null;
+                }
+            }
+        };
+
+        document.getElementById('mute-btn').addEventListener('click', () => {
+            AudioController.toggleMute();
+        });
+    </script>
+
+    <script>
+        // Exact 6 unique quiz questions compiled from standard Arabic Morphology on active participles, hyperbolic forms and assimilated adjectives.
+        const quizQuestions = [
+            {
+                id: 1,
+                topic: "اسم الفاعل",
+                question: "ما هو اسم الفاعل الصحيح من الفعل الثلاثي (كَتَبَ)؟",
+                options: ["أ) كَاتِب", "ب) مَكْتُوب", "ج) كِتَابَة", "د) مَكْتَب"],
+                correct: 0, // أ) كَاتِب
+                checkpointX: 450
+            },
+            {
+                id: 2,
+                topic: "صيغ المبالغة",
+                question: "ما هي صيغة المبالغة القياسية للفعل (غَفَرَ)؟",
+                options: ["أ) غَافِر", "ب) غَفُور", "ج) مَغْفُور", "د) غُفْرَان"],
+                correct: 1, // ب) غَفُور
+                checkpointX: 950
+            },
+            {
+                id: 3,
+                topic: "الصفة المشبهة",
+                question: "أي من الكلمات التالية تعتبر صفة مشبهة تدل على لون أو عيب؟",
+                options: ["أ) أَحْمَر", "ب) حَامِد", "ج) شَكُور", "د) مُقْتَدِر"],
+                correct: 0, // أ) أَحْمَر
+                checkpointX: 1700
+            },
+            {
+                id: 4,
+                topic: "اسم الفاعل",
+                question: "ما هو اسم الفاعل للفعل غير الثلاثي (اسْتَخْرَجَ)؟",
+                options: ["أ) مُسْتَخْرَج (بفتح الراء)", "ب) مُسْتَخْرِج (بكسر الراء)", "ج) مَسْتَخْرَج", "د) خَارِج"],
+                correct: 1, // ب) مُسْتَخْرِج
+                checkpointX: 2350
+            },
+            {
+                id: 5,
+                topic: "صيغ المبالغة",
+                question: "صيغة المبالغة على وزن (مِفْعَال) من الفعل (أَقْدَمَ) هي:",
+                options: ["أ) قَادِم", "ب) مِقْدَام", "ج) قَدُوم", "د) قَدِير"],
+                correct: 1, // ب) مِقْدَام
+                checkpointX: 3200
+            },
+            {
+                id: 6,
+                topic: "الصفة المشبهة",
+                question: "الكلمة التي تدل على صفة مشبهة باسم الفاعل من الفعل (حَزِنَ) هي:",
+                options: ["أ) حَازِن", "ب) حَزِين", "ج) مَحْزُون", "د) مِحْزَان"],
+                correct: 1, // ب) حَزِين
+                checkpointX: 3900
+            }
+        ];
+    </script>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Target coordinates and scaling factors for full-screen responsive layouts
+        let scale = 1;
+        const gameHeight = 400; // Constrained logical game height
+
+        // Game state variables
+        let lives = 3;
+        let score = 0;
+        let coins = 0;
+        let answeredQuizzes = new Set(); // Stores correct question indices
+        let activeQuizIdx = null;
+        let isPlaying = false;
+        let gameTime = 0;
+
+        // Sound controller initialization flag
+        let audioInitialized = false;
+
+        // Camera positioning coordinates
+        const camera = { x: 0, y: 0 };
+
+        // Controller input tracking variables
+        const keys = {
+            left: false,
+            right: false,
+            up: false
+        };
+
+        // Player physics and structure
+        const player = {
+            x: 50,
+            y: 200,
+            vx: 0,
+            vy: 0,
+            width: 20,
+            height: 32,
+            grounded: false,
+            facing: 'right',
+            animFrame: 0,
+            isJumping: false,
+            checkpointX: 50,
+            checkpointY: 200,
+            jumpProgress: 0,
+
+            reset(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = 0;
+                this.vy = 0;
+                this.grounded = false;
+                this.facing = 'right';
+                this.jumpProgress = 0;
+            }
+        };
+
+        // Level components Arrays
+        let platforms = [];
+        let breakables = [];
+        let enemies = [];
+        let checkpoints = [];
+        let levelCoins = [];
+        let particles = [];
+        let finishFlag = { x: 4700, y: 250, height: 100, solvedAll: false };
+
+        // Constants of Physics
+        const GRAVITY = 0.45;
+        const WALK_ACCEL = 0.35;
+        const FRICTION = 0.85;
+        const MAX_SPEED = 3.5;
+        const JUMP_FORCE = -9.2;
+
+        // Particle generator
+        function createStars(x, y, count = 8, color = '#fbbf24') {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: (Math.random() - 0.5) * 5 - 2,
+                    radius: Math.random() * 3 + 1,
+                    color: color,
+                    life: 30,
+                    maxLife: 30
+                });
+            }
+        }
+
+        // Initialize Level structure
+        function initLevel() {
+            platforms = [];
+            breakables = [];
+            enemies = [];
+            checkpoints = [];
+            levelCoins = [];
+            particles = [];
+
+            // Ground floors
+            // We create discrete ground parts, keeping gaps so the player has to jump
+            addGround(0, 650);
+            addGround(750, 400);
+            addGround(1350, 650);
+            addGround(2150, 450);
+            addGround(2800, 800);
+            addGround(3800, 1050);
+
+            // Floating structures & obstacles
+            platforms.push({ x: 630, y: 300, w: 100, h: 15, type: 'normal' });
+            platforms.push({ x: 1200, y: 320, w: 100, h: 15, type: 'moving-v', startY: 320, range: 100, speed: 0.02, t: 0 });
+            platforms.push({ x: 2000, y: 280, w: 90, h: 15, type: 'falling', originalY: 280, shakeTimer: 0, fallTimer: 0, state: 'steady' });
+            platforms.push({ x: 2580, y: 260, w: 100, h: 15, type: 'moving-h', startX: 2580, range: 120, speed: 0.015, t: 0 });
+            platforms.push({ x: 3650, y: 250, w: 90, h: 15, type: 'falling', originalY: 250, shakeTimer: 0, fallTimer: 0, state: 'steady' });
+
+            // Bricks and decorative pipes
+            addPipe(350, 290, 40, 60);
+            addPipe(1500, 290, 40, 60);
+            addPipe(2950, 270, 45, 80);
+
+            // Breakable block lines
+            addBreakableRow(200, 260, 3);
+            addBreakableRow(1550, 240, 4);
+            addBreakableRow(3050, 240, 3);
+
+            // Extra platforms to prevent getting stuck
+            platforms.push({ x: 3400, y: 270, w: 120, h: 15, type: 'normal' });
+
+            // Coins Placement
+            addCoinsInRow(200, 210, 3);
+            addCoinsInRow(1550, 190, 4);
+            addCoinsInRow(640, 250, 2);
+            addCoinsInRow(1220, 200, 2);
+            addCoinsInRow(2600, 180, 3);
+            addCoinsInRow(3420, 210, 2);
+            
+            // Random floating coins for exploration rewards
+            levelCoins.push({ x: 450, y: 260, collected: false });
+            levelCoins.push({ x: 950, y: 260, collected: false });
+            levelCoins.push({ x: 1700, y: 260, collected: false });
+            levelCoins.push({ x: 2350, y: 240, collected: false });
+            levelCoins.push({ x: 3200, y: 260, collected: false });
+            levelCoins.push({ x: 3900, y: 260, collected: false });
+
+            // Hazards - Rotating Fire Bars or Spikes
+            platforms.push({ x: 3350, y: 330, w: 100, h: 20, type: 'hazard' });
+
+            // Checkpoints configurations aligned with Quiz Checkpoints
+            quizQuestions.forEach(q => {
+                checkpoints.push({
+                    id: q.id,
+                    x: q.checkpointX,
+                    y: 310,
+                    width: 30,
+                    height: 40,
+                    solved: false
+                });
+            });
+
+            // Enemy Distribution (6-8 Enemies + Mini Boss)
+            enemies.push({ x: 420, y: 310, w: 24, h: 24, type: 'walking', vx: -1, minX: 380, maxX: 550, animFrame: 0 });
+            enemies.push({ x: 1000, y: 310, w: 24, h: 24, type: 'patrol', vx: -1.2, minX: 850, maxX: 1100, animFrame: 0 });
+            enemies.push({ x: 1650, y: 200, w: 24, h: 24, type: 'flying', vx: -0.8, vy: 0, startY: 200, t: 0 });
+            enemies.push({ x: 1850, y: 310, w: 24, h: 24, type: 'jumper', vx: -0.8, vy: 0, jumpCooldown: 60 });
+            enemies.push({ x: 3250, y: 310, w: 24, h: 24, type: 'walking', vx: -1.4, minX: 3100, maxX: 3300, animFrame: 0 });
+            enemies.push({ x: 3500, y: 200, w: 24, h: 24, type: 'flying', vx: -1, vy: 0, startY: 180, t: 1.5 });
+
+            // Final Mini Boss Enemy near finish area
+            enemies.push({
+                x: 4300,
+                y: 310,
+                w: 40,
+                h: 40,
+                type: 'boss',
+                vx: -1.5,
+                minX: 4100,
+                maxX: 4500,
+                lives: 3,
+                animFrame: 0,
+                isAngry: false
+            });
+
+            // Finish Flag coordinates
+            finishFlag.x = 4700;
+            finishFlag.y = 250;
+            finishFlag.solvedAll = false;
+        }
+
+        // Helper Builders
+        function addGround(x, length) {
+            platforms.push({ x: x, y: 350, w: length, h: 50, type: 'ground' });
+        }
+
+        function addPipe(x, y, w, h) {
+            platforms.push({ x: x, y: y, w: w, h: h, type: 'pipe' });
+        }
+
+        function addBreakableRow(x, y, count) {
+            for (let i = 0; i < count; i++) {
+                breakables.push({
+                    x: x + i * 30,
+                    y: y,
+                    w: 30,
+                    h: 30,
+                    hit: false,
+                    animOffset: 0,
+                    hasCoin: true,
+                    respawnTimer: 0
+                });
+            }
+        }
+
+        function addCoinsInRow(x, y, count) {
+            for (let i = 0; i < count; i++) {
+                levelCoins.push({
+                    x: x + i * 30 + 5,
+                    y: y,
+                    collected: false
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            const container = document.getElementById('game-container');
+            const cw = container.clientWidth;
+            const ch = container.clientHeight;
+            canvas.width = cw;
+            canvas.height = ch;
+            // Adaptive horizontal scale based on fixed canvas vertical logic
+            scale = ch / gameHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            initLevel();
+        });
+
+        // Keyboard Controls Setup
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying) return;
+            switch(e.key.toLowerCase()) {
+                case 'arrowleft':
+                case 'a':
+                    keys.left = true;
+                    player.facing = 'left';
+                    break;
+                case 'arrowright':
+                case 'd':
+                    keys.right = true;
+                    player.facing = 'right';
+                    break;
+                case 'arrowup':
+                case 'w':
+                    if (player.grounded) {
+                        player.vy = JUMP_FORCE;
+                        player.grounded = false;
+                        AudioController.playJump();
+                        createStars(player.x + player.width/2, player.y + player.height, 4, '#cbd5e1');
+                    }
+                    keys.up = true;
+                    break;
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            switch(e.key.toLowerCase()) {
+                case 'arrowleft':
+                case 'a':
+                    keys.left = false;
+                    break;
+                case 'arrowright':
+                case 'd':
+                    keys.right = false;
+                    break;
+                case 'arrowup':
+                case 'w':
+                    keys.up = false;
+                    // Variable jump height limit mechanics
+                    if (player.vy < -3) {
+                        player.vy = -3;
+                    }
+                    break;
+            }
+        });
+
+        // Seamless Touch Controller Listeners for Continuous Response
+        const touchLeft = document.getElementById('ctrl-left');
+        const touchRight = document.getElementById('ctrl-right');
+        const touchJump = document.getElementById('ctrl-jump');
+
+        touchLeft.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.left = true;
+            player.facing = 'left';
+        });
+        touchLeft.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.left = false;
+        });
+
+        touchRight.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.right = true;
+            player.facing = 'right';
+        });
+        touchRight.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.right = false;
+        });
+
+        touchJump.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (player.grounded) {
+                player.vy = JUMP_FORCE;
+                player.grounded = false;
+                AudioController.playJump();
+                createStars(player.x + player.width/2, player.y + player.height, 4, '#cbd5e1');
+            }
+            keys.up = true;
+        });
+        touchJump.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.up = false;
+            if (player.vy < -3) {
+                player.vy = -3;
+            }
+        });
+
+        function triggerQuiz(checkpointId) {
+            isPlaying = false;
+            activeQuizIdx = checkpointId - 1;
+            const q = quizQuestions[activeQuizIdx];
+
+            AudioController.playCheckpoint();
+
+            // Set up values in markup
+            document.getElementById('quiz-question').innerText = q.question;
+            const optionsBox = document.getElementById('quiz-options');
+            optionsBox.innerHTML = '';
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.innerText = '';
+            feedback.className = 'text-lg font-bold mb-4 h-8 transition-all duration-200';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'bg-slate-800 hover:bg-slate-700 text-white font-semibold py-3 px-4 rounded-xl border border-slate-600 transition-transform active:scale-95 text-right w-full';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    if (idx === q.correct) {
+                        feedback.innerText = '✅ إجابة صحيحة! أحسنت';
+                        feedback.className = 'text-emerald-400 text-lg font-bold mb-4 h-8 animate-bounce';
+                        AudioController.playCorrect();
+                        setTimeout(() => {
+                            answeredQuizzes.add(activeQuizIdx);
+                            checkpoints[activeQuizIdx].solved = true;
+                            document.getElementById('quiz-progress').innerText = `${answeredQuizzes.size} / 6`;
+                            
+                            // Add extra score bonus
+                            score += 100;
+                            updateHud();
+                            
+                            // Resume Level Gameplay
+                            document.getElementById('quiz-screen').classList.add('hidden');
+                            isPlaying = true;
+                        }, 1200);
+                    } else {
+                        feedback.innerText = '❌ إجابة خاطئة! حاول مرة أخرى';
+                        feedback.className = 'text-red-500 text-lg font-bold mb-4 h-8 animate-shake';
+                        AudioController.playWrong();
+                    }
+                };
+                optionsBox.appendChild(btn);
+            });
+
+            document.getElementById('quiz-screen').classList.remove('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-message');
+            toast.innerText = msg;
+            toast.style.opacity = 1;
+            setTimeout(() => {
+                toast.style.opacity = 0;
+            }, 2500);
+        }
+
+        function updateHud() {
+            document.getElementById('lives-display').innerText = '❤️'.repeat(lives);
+            document.getElementById('coins-display').innerText = coins;
+            document.getElementById('score-display').innerText = score;
+        }
+
+        function checkCollisions() {
+            player.grounded = false;
+
+            // Platforms collision (AABB resolution)
+            platforms.forEach(p => {
+                // If Hazard (Spikes/Lava), trigger life loss directly on overlap
+                if (p.type === 'hazard') {
+                    if (player.x < p.x + p.w && player.x + player.width > p.x &&
+                        player.y < p.y + p.h && player.y + player.height > p.y) {
+                        loseLife();
+                    }
+                    return;
+                }
+
+                // Normal solid block collision resolve
+                let overlapX = Math.min(player.x + player.width, p.x + p.w) - Math.max(player.x, p.x);
+                let overlapY = Math.min(player.y + player.height, p.y + p.h) - Math.max(player.y, p.y);
+
+                if (overlapX > 0 && overlapY > 0) {
+                    if (overlapX > overlapY) {
+                        // Vertical Resolution
+                        if (player.y + player.height / 2 < p.y + p.h / 2) {
+                            // Player landing on top
+                            player.y -= overlapY;
+                            player.vy = 0;
+                            player.grounded = true;
+                            
+                            // Platform specific behaviours
+                            if (p.type === 'falling') {
+                                if (p.state === 'steady') {
+                                    p.state = 'shaking';
+                                    p.shakeTimer = 60; // 1 second shake
+                                }
+                            }
+                            if (p.type === 'moving-v') {
+                                // Keep player synced to vertical velocity of platform
+                                player.y += Math.sin(p.t) * p.range * p.speed;
+                            }
+                            if (p.type === 'moving-h') {
+                                // Keep player synced to horizontal velocity
+                                player.x += -Math.sin(p.t) * p.range * p.speed;
+                            }
+                        } else {
+                            // Hit from below
+                            player.y += overlapY;
+                            player.vy = 0;
+                        }
+                    } else {
+                        // Horizontal Resolution
+                        if (player.x + player.width / 2 < p.x + p.w / 2) {
+                            player.x -= overlapX;
+                        } else {
+                            player.x += overlapX;
+                        }
+                    }
+                }
+            });
+
+            // Breakable block hits resolution
+            breakables.forEach(b => {
+                let overlapX = Math.min(player.x + player.width, b.x + b.w) - Math.max(player.x, b.x);
+                let overlapY = Math.min(player.y + player.height, b.y + b.h) - Math.max(player.y, b.y);
+
+                if (overlapX > 0 && overlapY > 0) {
+                    if (overlapX > overlapY) {
+                        if (player.y + player.height / 2 < b.y + b.h / 2) {
+                            // Land on top of block
+                            player.y -= overlapY;
+                            player.vy = 0;
+                            player.grounded = true;
+                        } else {
+                            // Bounce and smash block from below
+                            player.y += overlapY;
+                            player.vy = 1; // fall back down immediately
+                            
+                            if (!b.hit) {
+                                b.hit = true;
+                                b.animOffset = -8;
+                                AudioController.playCoin();
+                                coins++;
+                                score += 10;
+                                createStars(b.x + b.w/2, b.y, 6, '#fbbf24');
+                                checkCoinLifeReward();
+                                updateHud();
+                            }
+                        }
+                    } else {
+                        if (player.x + player.width / 2 < b.x + b.w / 2) {
+                            player.x -= overlapX;
+                        } else {
+                            player.x += overlapX;
+                        }
+                    }
+                }
+            });
+
+            // Checkpoints / Quiz banners triggers
+            checkpoints.forEach((cp, idx) => {
+                if (!cp.solved && player.x < cp.x + cp.width && player.x + player.width > cp.x &&
+                    player.y < cp.y + cp.height && player.y + player.height > cp.y) {
+                    // Update checkpoint spawn location to avoid traps on respawn
+                    player.checkpointX = cp.x;
+                    player.checkpointY = cp.y - 10;
+                    triggerQuiz(cp.id);
+                }
+            });
+
+            // Coins collections
+            levelCoins.forEach(c => {
+                if (!c.collected && player.x < c.x + 15 && player.x + player.width > c.x &&
+                    player.y < c.y + 15 && player.y + player.height > c.y) {
+                    c.collected = true;
+                    coins++;
+                    score += 20;
+                    AudioController.playCoin();
+                    createStars(c.x + 8, c.y + 8, 8, '#fbbf24');
+                    checkCoinLifeReward();
+                    updateHud();
+                }
+            });
+
+            // Finish flag checkpoint overlap checks
+            if (player.x < finishFlag.x + 40 && player.x + player.width > finishFlag.x &&
+                player.y < finishFlag.y + flagHeight() && player.y + player.height > finishFlag.y) {
+                
+                // Confirm all 6 answers solved and the boss is defeated before letting them win
+                const activeBoss = enemies.find(e => e.type === 'boss');
+                const bossDefeated = !activeBoss || activeBoss.lives <= 0;
+
+                if (answeredQuizzes.size === 6 && bossDefeated) {
+                    triggerVictory();
+                } else if (answeredQuizzes.size < 6) {
+                    player.x -= 25; // Push player back
+                    showToast("يجب الإجابة عن جميع الأسئلة الصرفية أولاً لرفع العلم!");
+                } else if (!bossDefeated) {
+                    player.x -= 25;
+                    showToast("يجب القضاء على حارس القلعة الصرفية أولاً!");
+                }
+            }
+        }
+
+        function flagHeight() {
+            return finishFlag.height || 100;
+        }
+
+        // Check if coin count triggers extra life reward
+        function checkCoinLifeReward() {
+            if (coins >= 20) {
+                coins -= 20;
+                if (lives < 5) {
+                    lives++;
+                    AudioController.playCorrect();
+                    createStars(player.x, player.y, 10, '#f43f5e');
+                }
+            }
+        }
+
+        function loseLife() {
+            lives--;
+            AudioController.playLoseLife();
+            createStars(player.x, player.y, 15, '#ef4444');
+            updateHud();
+
+            if (lives <= 0) {
+                triggerGameOver();
+            } else {
+                player.reset(player.checkpointX, player.checkpointY);
+            }
+        }
+
+        function triggerGameOver() {
+            isPlaying = false;
+            AudioController.stopMusic();
+            AudioController.playGameOver();
+            document.getElementById('gameover-screen').classList.remove('hidden');
+        }
+
+        function triggerVictory() {
+            isPlaying = false;
+            AudioController.stopMusic();
+            AudioController.playVictory();
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('victory-screen').classList.remove('hidden');
+            // Trigger victory visual particles
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createStars(Math.random() * canvas.width, Math.random() * (canvas.height/2), 20, '#fbbf24');
+                }, i * 300);
+            }
+        }
+
+        function updateEntities() {
+            // Update Moving Platforms
+            platforms.forEach(p => {
+                if (p.type === 'moving-v') {
+                    p.t += p.speed;
+                    p.y = p.startY + Math.sin(p.t) * p.range;
+                }
+                if (p.type === 'moving-h') {
+                    p.t += p.speed;
+                    p.x = p.startX + Math.cos(p.t) * p.range;
+                }
+                if (p.type === 'falling') {
+                    if (p.state === 'shaking') {
+                        p.shakeTimer--;
+                        p.x += (Math.random() - 0.5) * 2; // shaking offsets
+                        if (p.shakeTimer <= 0) {
+                            p.state = 'falling';
+                            p.fallTimer = 120; // Fall speed timer duration
+                        }
+                    } else if (p.state === 'falling') {
+                        p.y += 3.5;
+                        p.fallTimer--;
+                        if (p.fallTimer <= 0) {
+                            // Reset platform back to place
+                            p.state = 'steady';
+                            p.y = p.originalY;
+                        }
+                    }
+                }
+            });
+
+            // Update Enemies Behaviors
+            enemies.forEach((enemy, eIdx) => {
+                if (enemy.lives <= 0) return; // Ignore defeated enemies
+
+                if (enemy.type === 'walking') {
+                    enemy.x += enemy.vx;
+                    enemy.animFrame += 0.15;
+                    // Wall or border limits checks
+                    if (enemy.x <= enemy.minX || enemy.x >= enemy.maxX) {
+                        enemy.vx *= -1;
+                    }
+                } else if (enemy.type === 'patrol') {
+                    enemy.x += enemy.vx;
+                    enemy.animFrame += 0.12;
+                    if (enemy.x <= enemy.minX || enemy.x >= enemy.maxX) {
+                        enemy.vx *= -1;
+                    }
+                } else if (enemy.type === 'flying') {
+                    enemy.t += 0.05;
+                    enemy.y = enemy.startY + Math.sin(enemy.t) * 20;
+                    enemy.x += enemy.vx;
+                    if (enemy.x <= 1400 || enemy.x >= 1800) {
+                        enemy.vx *= -1;
+                    }
+                } else if (enemy.type === 'jumper') {
+                    enemy.jumpCooldown--;
+                    if (enemy.jumpCooldown <= 0) {
+                        enemy.vy = -7.5;
+                        enemy.jumpCooldown = 120; // Cool off
+                    }
+                    enemy.vy += GRAVITY * 0.8;
+                    enemy.y += enemy.vy;
+                    enemy.x += enemy.vx;
+
+                    // Floor landing resolve specifically for jumper
+                    if (enemy.y >= 318) {
+                        enemy.y = 318;
+                        enemy.vy = 0;
+                    }
+                    if (enemy.x < 1700 || enemy.x > 2000) {
+                        enemy.vx *= -1;
+                    }
+                } else if (enemy.type === 'boss') {
+                    enemy.x += enemy.vx;
+                    enemy.animFrame += 0.2;
+                    if (enemy.x <= enemy.minX || enemy.x >= enemy.maxX) {
+                        enemy.vx *= -1;
+                    }
+                }
+
+                // Player Interaction Logic
+                let overlapX = Math.min(player.x + player.width, enemy.x + enemy.w) - Math.max(player.x, enemy.x);
+                let overlapY = Math.min(player.y + player.height, enemy.y + enemy.h) - Math.max(player.y, enemy.y);
+
+                if (overlapX > 0 && overlapY > 0) {
+                    // Check if landing cleanly on top (Stomp)
+                    if (player.vy > 0 && player.y + player.height - player.vy <= enemy.y + 12) {
+                        player.vy = -5.5; // Bounce up
+                        AudioController.playDefeat();
+
+                        if (enemy.type === 'boss') {
+                            enemy.lives--;
+                            score += 150;
+                            createStars(enemy.x + enemy.w/2, enemy.y, 15, '#ef4444');
+                            if (enemy.lives <= 0) {
+                                // Boss fully defeated
+                                createStars(enemy.x + enemy.w/2, enemy.y, 25, '#fbbf24');
+                                enemies.splice(eIdx, 1);
+                            } else {
+                                // Boss gets faster and angry
+                                enemy.vx *= 1.4;
+                                enemy.isAngry = true;
+                            }
+                        } else {
+                            // Defeated standard enemy
+                            score += 50;
+                            createStars(enemy.x + enemy.w/2, enemy.y, 10, '#facc15');
+                            enemies.splice(eIdx, 1);
+                        }
+                        updateHud();
+                    } else {
+                        // Player touched from side (lose life)
+                        loseLife();
+                    }
+                }
+            });
+
+            // Particles Processing
+            particles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                if (p.life <= 0) {
+                    particles.splice(idx, 1);
+                }
+            });
+
+            // Breakable block recovery animation bounce back
+            breakables.forEach(b => {
+                if (b.animOffset < 0) {
+                    b.animOffset += 1;
+                }
+            });
+        }
+
+        function drawPlayer(x, y) {
+            ctx.save();
+            ctx.translate(x + player.width / 2, y + player.height / 2);
+            if (player.facing === 'left') {
+                ctx.scale(-1, 1);
+            }
+
+            // Body translation animations based on state
+            let walkBob = 0;
+            if (player.vx !== 0 && player.grounded) {
+                walkBob = Math.sin(gameTime * 15) * 3;
+            }
+
+            // Head and Hair
+            ctx.fillStyle = '#fbcfe8'; // Skin Tone
+            ctx.fillRect(-6, -16 + walkBob, 12, 12);
+            ctx.fillStyle = '#78350f'; // Dark hair
+            ctx.fillRect(-8, -18 + walkBob, 16, 4);
+
+            // Red Cap
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-8, -20 + walkBob, 14, 4);
+            ctx.fillRect(-3, -22 + walkBob, 6, 2);
+
+            // Mustache & Face Detail
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(2, -10 + walkBob, 5, 2);
+
+            // Shirt and Overall Chest
+            ctx.fillStyle = '#dc2626'; // Red shirt
+            ctx.fillRect(-5, -4 + walkBob, 10, 10);
+            ctx.fillStyle = '#2563eb'; // Blue Overalls
+            ctx.fillRect(-5, 0 + walkBob, 10, 10);
+            ctx.fillStyle = '#fbbf24'; // Yellow buttons
+            ctx.fillRect(-3, 3 + walkBob, 2, 2);
+            ctx.fillRect(1, 3 + walkBob, 2, 2);
+
+            // Legs and Boots Animation
+            let legOffset = 0;
+            if (!player.grounded) {
+                // Tuck legs in air jump animation
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(-6, 10, 4, 3);
+                ctx.fillRect(2, 10, 4, 3);
+            } else {
+                legOffset = Math.sin(gameTime * 12) * 4;
+                ctx.fillStyle = '#78350f'; // Brown shoes
+                ctx.fillRect(-6, 10 + legOffset, 4, 4);
+                ctx.fillRect(2, 10 - legOffset, 4, 4);
+            }
+
+            ctx.restore();
+        }
+
+        function drawEnemy(e) {
+            ctx.save();
+            ctx.translate(e.x - camera.x, e.y);
+
+            if (e.type === 'walking') {
+                // Classic Goomba shape
+                ctx.fillStyle = '#78350f'; // Brown Cap
+                ctx.beginPath();
+                ctx.arc(12, 10, 12, Math.PI, 0);
+                ctx.fill();
+                ctx.fillRect(4, 10, 16, 6);
+
+                ctx.fillStyle = '#fef08a'; // Face
+                ctx.fillRect(6, 12, 12, 8);
+
+                ctx.fillStyle = '#000'; // Angry Eyes
+                ctx.fillRect(7, 13, 2, 3);
+                ctx.fillRect(15, 13, 2, 3);
+
+                // Moving Feet
+                let footOffset = Math.sin(e.animFrame) * 3;
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(2, 20 + footOffset, 6, 4);
+                ctx.fillRect(16, 20 - footOffset, 6, 4);
+
+            } else if (e.type === 'patrol') {
+                // Green Shell Patrol Turtle
+                ctx.fillStyle = '#22c55e'; // Shell
+                ctx.beginPath();
+                ctx.arc(12, 14, 10, Math.PI, 0);
+                ctx.fill();
+                ctx.fillStyle = '#eab308'; // Segments
+                ctx.fillRect(4, 14, 16, 4);
+
+                ctx.fillStyle = '#fde047'; // Head
+                ctx.fillRect(18, 8, 6, 6);
+
+                let footOffset = Math.sin(e.animFrame) * 2;
+                ctx.fillStyle = '#eab308';
+                ctx.fillRect(3, 18 + footOffset, 4, 6);
+                ctx.fillRect(14, 18 - footOffset, 4, 6);
+
+            } else if (e.type === 'flying') {
+                // Flapping Flying Bird
+                ctx.fillStyle = '#ef4444'; // Red body
+                ctx.beginPath();
+                ctx.arc(12, 12, 10, 0, Math.PI*2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fbbf24'; // Beak
+                ctx.fillRect(18, 10, 6, 4);
+
+                // Flapping Wings
+                let flap = Math.sin(e.t * 8) * 6;
+                ctx.fillStyle = '#b91c1c';
+                ctx.fillRect(6, 12 - flap, 4, 8);
+
+            } else if (e.type === 'jumper') {
+                // Spring Jumper Creature
+                ctx.fillStyle = '#8b5cf6'; // Purple body
+                ctx.beginPath();
+                ctx.arc(12, 12, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Spring Base
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(8, 16, 8, 8);
+
+            } else if (e.type === 'boss') {
+                // Spikey Mini Boss rendering
+                ctx.fillStyle = e.isAngry ? '#dc2626' : '#ea580c'; // Angry Red or Deep Orange body
+                ctx.fillRect(0, 0, 40, 40);
+
+                // Horns
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(4, -8, 6, 8);
+                ctx.fillRect(30, -8, 6, 8);
+
+                // Boss Eyes
+                ctx.fillStyle = '#000';
+                ctx.fillRect(8, 10, 8, 8);
+                ctx.fillRect(24, 10, 8, 8);
+                ctx.fillStyle = '#ef4444'; // Red iris pupils
+                ctx.fillRect(11, 13, 3, 3);
+                ctx.fillRect(27, 13, 3, 3);
+
+                // Angry Spikes lines
+                ctx.fillStyle = '#b45309';
+                ctx.fillRect(-6, 8, 6, 6);
+                ctx.fillRect(40, 16, 6, 6);
+
+                // Health Bar HUD Overlay on Boss top
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(0, -16, 40, 5);
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(0, -16, (e.lives / 3) * 40, 5);
+            }
+
+            ctx.restore();
+        }
+
+        function drawGame() {
+            // Draw colorful sky background and clean static graphics
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Parallax Sky Clouds & Hills decoration
+            ctx.save();
+            ctx.scale(scale, scale);
+
+            // Moving Clouds
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            for (let i = 0; i < 6; i++) {
+                let cloudX = (i * 800 + gameTime * 15) % 4800 - camera.x * 0.4;
+                ctx.beginPath();
+                ctx.arc(cloudX, 60, 20, 0, Math.PI*2);
+                ctx.arc(cloudX + 15, 50, 25, 0, Math.PI*2);
+                ctx.arc(cloudX + 30, 60, 20, 0, Math.PI*2);
+                ctx.fill();
+            }
+
+            // Distant Green Hills
+            ctx.fillStyle = '#16a34a';
+            for (let i = 0; i < 5; i++) {
+                let hillX = i * 1100 - camera.x * 0.2;
+                ctx.beginPath();
+                ctx.arc(hillX + 200, 350, 150, Math.PI, 0);
+                ctx.fill();
+            }
+
+            // Draw Checkpoints Banners
+            checkpoints.forEach((cp, idx) => {
+                ctx.fillStyle = '#78350f'; // flagpole wood
+                ctx.fillRect(cp.x - camera.x, cp.y, 4, cp.height);
+
+                // Draw elegant scrolls based on state
+                if (cp.solved) {
+                    ctx.fillStyle = '#10b981'; // Green flag
+                    ctx.fillRect(cp.x - camera.x + 4, cp.y + 4, 25, 15);
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 9px Amiri';
+                    ctx.fillText('✔️', cp.x - camera.x + 8, cp.y + 14);
+                } else {
+                    ctx.fillStyle = '#fbbf24'; // Unsolved gold flag
+                    ctx.fillRect(cp.x - camera.x + 4, cp.y + 4, 25, 15);
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 8px Amiri';
+                    ctx.fillText(`س${idx+1}`, cp.x - camera.x + 10, cp.y + 14);
+                }
+            });
+
+            // Draw Platforms & Bricks
+            platforms.forEach(p => {
+                ctx.save();
+                ctx.translate(p.x - camera.x, p.y);
+
+                if (p.type === 'ground') {
+                    // Modern styled brown brick patterns with green grass layer
+                    ctx.fillStyle = '#854d0e';
+                    ctx.fillRect(0, 0, p.w, p.h);
+                    
+                    ctx.fillStyle = '#22c55e'; // Green grass
+                    ctx.fillRect(0, 0, p.w, 8);
+
+                    // Tiny grass blade details
+                    ctx.fillStyle = '#15803d';
+                    for (let x = 0; x < p.w; x += 15) {
+                        ctx.fillRect(x + 2, 8, 3, 4);
+                    }
+                } else if (p.type === 'pipe') {
+                    // Vintage 3D Green Pipe Look
+                    let gradient = ctx.createLinearGradient(0, 0, p.w, 0);
+                    gradient.addColorStop(0, '#166534');
+                    gradient.addColorStop(0.3, '#22c55e');
+                    gradient.addColorStop(1, '#14532d');
+
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, p.w, p.h);
+                    
+                    // Rim
+                    ctx.fillRect(-4, 0, p.w + 8, 14);
+                    ctx.fillStyle = '#15803d';
+                    ctx.fillRect(-4, 12, p.w + 8, 2);
+                } else if (p.type === 'normal' || p.type === 'moving-v' || p.type === 'moving-h' || p.type === 'falling') {
+                    // Beautiful floating blue/gold blocks
+                    ctx.fillStyle = p.type === 'falling' ? '#ea580c' : '#0369a1';
+                    ctx.fillRect(0, 0, p.w, p.h);
+                    
+                    ctx.fillStyle = p.type === 'falling' ? '#f97316' : '#38bdf8';
+                    ctx.fillRect(2, 2, p.w - 4, p.h - 4);
+                } else if (p.type === 'hazard') {
+                    // Spikes Hazard
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillRect(0, 10, p.w, 10);
+                    
+                    // Draw steel triangles
+                    ctx.fillStyle = '#cbd5e1';
+                    for (let i = 0; i < p.w; i += 10) {
+                        ctx.beginPath();
+                        ctx.moveTo(i, 10);
+                        ctx.lineTo(i + 5, 0);
+                        ctx.lineTo(i + 10, 10);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+            });
+
+            // Draw Breakables
+            breakables.forEach(b => {
+                ctx.save();
+                ctx.translate(b.x - camera.x, b.y + b.animOffset);
+
+                if (b.hit) {
+                    // Spent blank brown block
+                    ctx.fillStyle = '#78350f';
+                    ctx.fillRect(0, 0, b.w, b.h);
+                    ctx.fillStyle = '#451a03';
+                    ctx.fillRect(2, 2, b.w - 4, b.h - 4);
+                } else {
+                    // Golden Question Block
+                    ctx.fillStyle = '#d97706';
+                    ctx.fillRect(0, 0, b.w, b.h);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillRect(2, 2, b.w - 4, b.h - 4);
+
+                    // Little question mark
+                    ctx.fillStyle = '#b45309';
+                    ctx.font = 'bold 16px Amiri';
+                    ctx.fillText('؟', 10, 20);
+                }
+                ctx.restore();
+            });
+
+            // Draw Coins
+            levelCoins.forEach(c => {
+                if (c.collected) return;
+                ctx.save();
+                ctx.translate(c.x - camera.x, c.y);
+
+                // Spinning coin effects
+                let spinWidth = Math.abs(Math.sin(gameTime * 6)) * 12 + 2;
+
+                ctx.fillStyle = '#fbbf24'; // Outer Golden rim
+                ctx.beginPath();
+                ctx.ellipse(8, 8, spinWidth / 2 + 1, 7, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fef08a'; // Inner shine
+                ctx.beginPath();
+                ctx.ellipse(8, 8, spinWidth / 4 + 0.5, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            });
+
+            // Draw Enemies
+            enemies.forEach(drawEnemy);
+
+            // Draw Finish Flag Line
+            ctx.fillStyle = '#475569'; // steel pole
+            ctx.fillRect(finishFlag.x - camera.x, finishFlag.y, 6, flagHeight());
+
+            // Green/gold checkerboard flag
+            let flagYOffset = Math.sin(gameTime * 4) * 4;
+            ctx.fillStyle = answeredQuizzes.size === 6 ? '#22c55e' : '#dc2626';
+            ctx.fillRect(finishFlag.x - camera.x + 6, finishFlag.y + flagYOffset, 35, 20);
+            
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px Amiri';
+            ctx.fillText(answeredQuizzes.size === 6 ? 'الفوز' : 'قفل', finishFlag.x - camera.x + 12, finishFlag.y + 14 + flagYOffset);
+
+            // Render Player
+            drawPlayer(player.x - camera.x, player.y);
+
+            // Draw Particles
+            particles.forEach(p => {
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life / p.maxLife;
+                ctx.beginPath();
+                ctx.arc(p.x - camera.x, p.y, p.radius, 0, Math.PI*2);
+                ctx.fill();
+                ctx.globalAlpha = 1.0;
+            });
+
+            ctx.restore();
+        }
+
+        function gameLoop() {
+            if (isPlaying) {
+                gameTime += 1 / 60;
+
+                // Player physics logic
+                if (keys.left) {
+                    player.vx -= WALK_ACCEL;
+                    if (player.vx < -MAX_SPEED) player.vx = -MAX_SPEED;
+                } else if (keys.right) {
+                    player.vx += WALK_ACCEL;
+                    if (player.vx > MAX_SPEED) player.vx = MAX_SPEED;
+                } else {
+                    player.vx *= FRICTION;
+                    if (Math.abs(player.vx) < 0.1) player.vx = 0;
+                }
+
+                player.vy += GRAVITY;
+                player.x += player.vx;
+                player.y += player.vy;
+
+                // Restrict character boundaries
+                if (player.x < 0) player.x = 0;
+                if (player.y > gameHeight + 50) {
+                    loseLife(); // Fell into abyss gap
+                }
+
+                // Check environment collisions
+                checkCollisions();
+
+                // Entity updating AI loop
+                updateEntities();
+
+                // Smooth camera scrolling follow action
+                // Dynamic width viewport calculation
+                const logicalWidth = canvas.width / scale;
+                const targetCamX = player.x - logicalWidth / 2.2;
+                camera.x += (targetCamX - camera.x) * 0.1;
+                
+                // Keep camera bound inside level length
+                if (camera.x < 0) camera.x = 0;
+                if (camera.x > 4800 - logicalWidth) camera.x = 4800 - logicalWidth;
+            }
+
+            drawGame();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Trigger loop start
+        requestAnimationFrame(gameLoop);
+
+        // Screen Play triggers
+        document.getElementById('start-btn').addEventListener('click', () => {
+            if (!audioInitialized) {
+                AudioController.init();
+                audioInitialized = true;
+            }
+            document.getElementById('start-screen').classList.add('hidden');
+            AudioController.startMusic();
+            initLevel();
+            resetGameMetrics();
+            isPlaying = true;
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            document.getElementById('gameover-screen').classList.add('hidden');
+            AudioController.startMusic();
+            initLevel();
+            resetGameMetrics();
+            isPlaying = true;
+        });
+
+        document.getElementById('play-again-btn').addEventListener('click', () => {
+            document.getElementById('victory-screen').classList.add('hidden');
+            AudioController.startMusic();
+            initLevel();
+            resetGameMetrics();
+            isPlaying = true;
+        });
+
+        function resetGameMetrics() {
+            lives = 3;
+            score = 0;
+            coins = 0;
+            answeredQuizzes.clear();
+            checkpoints.forEach(c => c.solved = false);
+            player.reset(50, 200);
+            player.checkpointX = 50;
+            player.checkpointY = 200;
+            document.getElementById('quiz-progress').innerText = "0 / 6";
+            updateHud();
+        }
+    </script>
+</body>
+</html>
